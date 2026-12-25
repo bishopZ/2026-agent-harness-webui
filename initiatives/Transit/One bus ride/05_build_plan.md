@@ -76,7 +76,10 @@ Full records in `05_build/decisions.md`.
 - [ ] `priorities.json` — Transit > One bus ride > One bus ride entry updated (`lifecycle`, `lastUpdated`, `notes` with **Next:** Task 3, and the `checkpoint` object set to Checkpoint A).
 - [ ] `wiki/log.md` — updated if wiki changed.
 
-**Human / next session:** Continue to Task 3 once the core engine is confirmed correct.
+**Client-run steps:**
+
+- [ ] Open the page, try a few directions, start stops and budgets, and confirm the plans look right.
+- [ ] Approve Checkpoint A, or say what to change.
 
 ## Task 3: Print stylesheet and shareable URL params
 
@@ -137,7 +140,10 @@ Full records in `05_build/decisions.md`.
 - [ ] `priorities.json` — Transit > One bus ride > One bus ride entry updated (`lifecycle`, `lastUpdated`, `notes` with **Next:** Evaluation, and the `checkpoint` object set to Checkpoint B).
 - [ ] `wiki/log.md` — updated if wiki changed.
 
-**Human / next session:** Proceed to `06_evaluation.md`.
+**Client-run steps:**
+
+- [ ] Open the page on a phone and print one plan.
+- [ ] Approve Checkpoint B, or say what to change.
 
 ## Risks and mitigations
 

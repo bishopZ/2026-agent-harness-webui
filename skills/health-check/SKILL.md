@@ -50,8 +50,8 @@ User asks for a weekly health check, initiative health pass, tracker sync review
    **The verification log wins.** It is append-only evidence; the rest are summaries that go stale. Read it last-entry-first, then fix the summaries:
 
    - `checkpoint` = the id of the checkpoint whose gate has **not** cleared — the one the build is sitting at, not the last one approved. It must match a heading in the plan exactly (`"C"`, `"2"`); a mismatch shows in the Web UI as `C?`.
-   - `lifecycle` = `In Review` when a gate is open and the owner must act; `Build` when a gate has cleared and agent-executable tasks remain. There is no separate checkpoint status.
-   - `notes` = a `Next:` line naming the next concrete action (the exact owner step when `In Review`).
+   - `lifecycle` = `In Review` when a checkpoint is reached (or the Build Plan or Build Review is up for approval) and the client must act; `Build` whenever agent-run tasks remain before the next checkpoint. `In Review` after a task, with no checkpoint reached, is wrong: set it back to `Build` with `Next:` naming the next task. There is no separate checkpoint status.
+   - `notes` = a `Next:` line naming the next concrete action (the exact client-run step when `In Review`).
    - **Do not store** counts, positions, milestone names, dates, paths or statuses for the checkpoint — the view derives them. If an idea still carries the retired `checkpoint` object, replace it with its `current` id (move any `reason` worth keeping into a `Next:` line in `notes`).
    - Keep plan headings in the `## Checkpoint X — Name` form so the view can read them. Fix headings that drifted (e.g. `**Checkpoint C**` as bold text instead of a heading).
 

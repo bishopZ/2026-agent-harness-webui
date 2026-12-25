@@ -78,13 +78,13 @@ A Build idea with a `05_build_plan.md` appears in the Web UI **Build Checkpoints
 
 There is no separate checkpoint status. At Build:
 
-- **`lifecycle: "Build"`** — the next action is an **agent-executable slice**. The idea is eligible for next-work. An *upcoming* owner checkpoint later in the plan does not change this — keep `Build` right up until the slice before that checkpoint is done.
-- **`lifecycle: "In Review"`** — the build is **owner-gated** (Build Plan awaiting approval, or a checkpoint gate open). Not eligible for new slice work until the owner clears it.
+- **`lifecycle: "Build"`** — the next action is an **agent-run task**. The idea is eligible for next-work. Finishing a task does not change this — keep `Build` until every task before the next checkpoint is done.
+- **`lifecycle: "In Review"`** — the build is **waiting on the client** (Build Plan or Build Review awaiting approval, or a checkpoint reached). Not eligible for new tasks until the client clears it. Clearing a checkpoint sets `lifecycle` back to `Build`.
 
 Rules that keep the signal honest:
 
-1. **If the next thing the idea needs is an owner action, `lifecycle` is `In Review`.** A slice the agent cannot finish in its environment counts as owner-gated once the authorable part is written — set `In Review` with the owner steps in the checkpoint section of `05_build_plan.md`.
-2. **When `In Review`, `notes` names the exact next owner step on a `Next:` line** (e.g. `Next: owner builds Spike scheme in Xcode and records the M0 go/no-go`), so the next run and the Web UI both know who is blocked and on what.
+1. **At Build, `In Review` goes with a checkpoint, never with a task.** Client-run steps live in checkpoints. When a task turns out to need one, move the step to the next checkpoint and keep going. If nothing before that checkpoint can go ahead without it, add a checkpoint at that point and set `In Review` there (`IDEA_LIFECYCLE.md` Stage 6, **Where to stop**).
+2. **When `In Review`, `notes` names the exact next client-run step on a `Next:` line** (e.g. `Next: client builds Spike scheme in Xcode and records the M0 go/no-go`), so the next run and the Web UI both know who is blocked and on what.
 
 ## Add idea (with brief)
 

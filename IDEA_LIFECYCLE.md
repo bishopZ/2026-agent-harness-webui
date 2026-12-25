@@ -344,13 +344,19 @@ Before any construction begins, The Agent decomposes the Design into a **Build P
 
 - **Overview** - a paragraph restating what will be built, from the PRD and Design
 - **Architecture decisions carried forward** - a short index of ADRs from Design (or new ones emerging now)
-- **Task list, ordered** - each slice follows the task structure below
-- **Checkpoints** - explicit gates after every 2–3 slices where the system must be verified end-to-end. Each checkpoint in the markdown **must** include: **Hard stop for agents** (which task must not start without an explicit user continuation or owner approval) and a **Closure checklist** (`verification_log.md`, that idea's entry in `priorities.json` including its `checkpoint` id, `wiki/log.md` if wiki changed). Optional: **Owner gate** when the next slice touches payments, deploy, or external commitments.
+- **Task list, ordered** - agent-run work only; each slice follows the task structure below
+- **Checkpoints** - client-run gates, after every 2–3 slices, where the client runs, checks, decides or approves something. Each checkpoint in the markdown **must** include: **Hard stop for agents** (which task must not start until the client clears the checkpoint), **Client-run steps** (exactly what the client does) and a **Closure checklist** (`verification_log.md`, that idea's entry in `priorities.json` including its `checkpoint` id, `wiki/log.md` if wiki changed). Always put a checkpoint before a slice that touches payments, deploy, or external commitments.
 - **Risks and mitigations** - the risks from Design, refreshed, with mitigations mapped to specific slices
 - **Open questions** - unknowns that must be resolved before or during Build, each with a proposed path to an answer
 - **Parallelization notes** - which slices can safely be done in parallel, which must be sequential, which need coordination (e.g. a shared contract defined first)
 
-**Task structure for each slice:**
+**Who runs what.** A **task** is work the agent runs from start to finish on its own. A **checkpoint** is where the client runs something: a build or check on their own machine or device, a push or deploy, a decision, an approval. The agent stops only at checkpoints, so the plan has to keep the two apart:
+
+- **No client-run steps in a task**, whether in its description, acceptance criteria or verification. They go under **Client-run steps** in the next checkpoint.
+- **No agent work in a checkpoint**, apart from its closure checklist. Work the agent still has to do is a task before the checkpoint.
+- **If a later task needs the result of a client-run step, put a checkpoint between them.**
+
+**Task structure for each slice (agent-run):**
 
 ```markdown
 ## Task N: [Short, descriptive title — no "and"]
@@ -373,29 +379,32 @@ Before any construction begins, The Agent decomposes the Design into a **Build P
 **Estimated scope:** S (1–2 files) | M (3–5 files) | L (break it down)
 ```
 
-**Checkpoint structure (repeat after the last Task that belongs in each checkpoint group):**
+**Checkpoint structure (client-run; repeat after the last Task that belongs in each checkpoint group):**
 
 ```markdown
 ## Checkpoint X — [Short milestone name]
 
 **Scope:** Tasks _through N_ finished; [one line on what is true now].
 
-**Hard stop for agents:** End here. Do **not** start Task _N+1_ in this session unless the user explicitly continues past Checkpoint X [or: **and** owner approved _specific risk_, e.g. live payments].
+**Hard stop for agents:** End here. Do **not** start Task _N+1_ until the client clears Checkpoint X [or: **and** approves _specific risk_, e.g. live payments].
+
+**Client-run steps:**
+
+- [ ] [Exact command, check, or decision, and what to record]
+- [ ] Approve Checkpoint X, or say what to change.
 
 **Closure checklist:**
 
 - [ ] `05_build/verification_log.md` — tasks through Task N verified this session.
-- [ ] `priorities.json` — this idea's entry updated through Checkpoint X (`lifecycle`, `lastUpdated`, `notes` with **Next:** Task N+1, `"checkpoint": "X"`). The Web UI reads the checkpoint list and names from this plan's headings, so keep headings in the form `## Checkpoint X — Name`.
+- [ ] `priorities.json` — this idea's entry updated through Checkpoint X (`lifecycle: "In Review"`, `lastUpdated`, `notes` with **Next:** the client-run steps above, `"checkpoint": "X"`). The Web UI reads the checkpoint list and names from this plan's headings, so keep headings in the form `## Checkpoint X — Name`.
 - [ ] `wiki/log.md` — updated if applicable.
-
-**Human / next session:** [Optional: what you'll do next or owner-only gate text.]
 ```
 
 **Sizing.** Each slice should be S or M. L and XL slices are broken down before the Plan is approved. A slice with "and" in its title is two slices.
 
 **Rules to load (6a):** `rules/incremental-execution.md`, `rules/evidence-and-verification.md`, `rules/context-engineering.md`, `rules/anti-rationalization.md`.
 
-**Approval gate (6a — Build Plan):** You (or the `evaluator` profile) confirm that every slice has acceptance criteria, every acceptance criterion has a verification method, and that the plan is vertically sliceable. Approve to begin construction, or revise.
+**Approval gate (6a — Build Plan):** You (or the `evaluator` profile) confirm that every slice has acceptance criteria, every acceptance criterion has a verification method, that no task holds a client-run step, and that the plan is vertically sliceable. Approve to begin construction, or revise.
 
 ### Sub-phase 6b - Slice Execution
 
@@ -407,13 +416,19 @@ With the Build Plan approved, The Agent executes one slice at a time following t
 4. **Save** — atomic commit (software) or named save-point (non-software) with a descriptive message; for code in `repo/`, commit **in the submodule** (its own Git state), not only in the parent harness repo
 5. **Log** — append an entry to `05_build/verification_log.md`
 6. **Record decisions** — any architectural or direction-setting choice made during the slice becomes a Decision Record in `05_build/decisions.md`
-7. **Next slice** — carry forward, don't restart
+7. **Next slice** — carry forward, don't restart, and keep going until the next checkpoint
 
 Between slices the system must hold together: build succeeds, existing verifications still pass, the narrative still coheres, the pack is still launchable. This is enforced by `rules/incremental-execution.md` Rule 2.
 
+**Where to stop.** The agent runs every task up to the next checkpoint, then stops there. A finished task is not a stop: `lifecycle` stays `Build` and no review is requested. During slice execution, `In Review` is set only on reaching a checkpoint. Three cases need care:
+
+- **A task turns out to need a client-run step** (including in an older plan that lists one as a task). Do and verify everything the agent can, move the step to **Client-run steps** in the next checkpoint, and carry on with the tasks that don't depend on it.
+- **Every task left before the checkpoint depends on that step.** Add a checkpoint to the plan at that point (after `B`, call it `B2`), put the step in it, and stop there.
+- **The session has to end before the checkpoint.** Leave `lifecycle` at `Build` with **Next:** naming the next task in `priorities.json`. The next run resumes there. This is not a review.
+
 At each checkpoint from the Build Plan, The Agent **stops the implementation chain**: it summarizes what shipped, completes the checkpoint **Closure checklist** (so `priorities.json` and the wiki stay aligned — see `SYSTEM_OVERVIEW.md` **Build checkpoint discipline**), and **ends the turn** without starting the next task. Checkpoints are mini-gates — you can redirect, pause, or adjust scope. Treat "Proceed to …" text in older plans as narrative unless the plan also defines a **Hard stop**; when both conflict, **Hard stop** wins.
 
-**Default:** one checkpoint boundary per agent session. Only chain past a checkpoint when you explicitly instruct The Agent to continue.
+**Default:** each session runs to one checkpoint. Only chain past a checkpoint when you explicitly instruct The Agent to continue. Once the client clears a checkpoint, `lifecycle` goes back to `Build` and the next session starts at the task after it.
 
 **Rules to load (6b):** `rules/incremental-execution.md`, `rules/evidence-and-verification.md`, `rules/decision-records.md`, `rules/red-flags.md`, `rules/anti-rationalization.md`.
 

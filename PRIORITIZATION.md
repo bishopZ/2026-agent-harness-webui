@@ -100,7 +100,7 @@ An idea is **not eligible** for the next-work pick if any of these apply:
 - `lifecycle` is **`In Review`** (waiting on you after a stage or elaboration draft). These ideas already surface automatically in the Web UI approval queue (`GET /api/approval-queue`).
 - `lifecycle` is **`On Hold`**, **`Dropped`**, or **`Done`**.
 
-A Build idea whose `lifecycle` is **`Build`** **is** eligible: it means the next action is an agent-executable slice, so take that slice. An *upcoming* owner checkpoint later in the plan does **not** block the slices that come before it — do those, then stop at the checkpoint. If a slice needs a capability the environment lacks, do not skip the idea: author what you can in `repo/`, hand the run to the owner in the checkpoint, and move the idea to `In Review`.
+A Build idea whose `lifecycle` is **`Build`** **is** eligible: it means the next action is an agent-run task. Run every task up to the next checkpoint, then stop at the checkpoint. An *upcoming* checkpoint does **not** block the tasks that come before it, and a finished task is not a reason to stop. If a slice needs a capability the environment lacks, do not skip the idea: author what you can in `repo/`, put the client-run steps in the next checkpoint, and carry on with the tasks that don't depend on them. The idea moves to `In Review` when the checkpoint is reached.
 
 Do not start new execution on a blocked idea until approval clears it or you redirect.
 
@@ -144,5 +144,5 @@ If an idea is only a name or one line in `priorities.json` and has **no** projec
 1. Confirm the idea is eligible (not blocked).
 2. Load **process** (default or override).
 3. Run the execution protocol in [SYSTEM_OVERVIEW.md](SYSTEM_OVERVIEW.md) (summarize, plan, wait for approval, execute, summarize).
-4. On stage completion, set `lifecycle` to **`In Review`**, update `notes` and `lastUpdated` on the idea's entry in `priorities.json`, and ask for approval before the next stage. The Web UI approval queue reflects this automatically — no separate dashboard row to add.
+4. On stage completion, or at Build on reaching a checkpoint (not after a single task), set `lifecycle` to **`In Review`**, update `notes` and `lastUpdated` on the idea's entry in `priorities.json`, and ask for approval before the next stage. The Web UI approval queue reflects this automatically — no separate dashboard row to add.
 5. Set that initiative's `lastWork` in `priorities.json` to **today's date** (YYYY-MM-DD) whenever the session changed anything for it — stage output and `In Review` hand-offs, and equally any work outside the lifecycle (see **Any work counts toward `lastWork`**). That resets staleness for fairness on the next pick. Only a session that leaves no file or registry change keeps the old date.

@@ -101,10 +101,11 @@ Agents (human or AI) reach for the same five or six shortcuts every time. Naming
 
 | Rationalization | Reality |
 |---|---|
-| "I can't build/run this in my environment, so the idea is blocked" | You can still write the code and the exact run steps. Author the slice in `repo/`, verify what the shell supports, and hand the build/run to the owner in the checkpoint. An idea is only blocked when even authoring is impossible. |
-| "The blocker is obvious — I'll just note it in chat" | A blocker that is not written into a repo file does not exist. It vanishes at the end of the session and the next run rediscovers nothing. Write the owner step into the checkpoint and set the idea `In Review` with a `reason`. |
+| "I can't build/run this in my environment, so the idea is blocked" | You can still write the code and the exact run steps. Author the slice in `repo/`, verify what the shell supports, and put the build/run in the next checkpoint's client-run steps. An idea is only blocked when even authoring is impossible. |
+| "The blocker is obvious — I'll just note it in chat" | A blocker that is not written into a repo file does not exist. It vanishes at the end of the session and the next run rediscovers nothing. Write the client-run step into the next checkpoint and carry on with the tasks that don't depend on it. Set `In Review` when the checkpoint is reached. |
 | "This top idea is hard, I'll take an easier one this run" | next-idea executes the **top eligible** idea. Swapping to something easier because the top pick needs a build you can't run locally is silent scope-dodging. If you truly must deviate, record why in that idea's `notes` — never just skip it. |
-| "It's `Ready`, but it really needs the owner, so I'll work around it" | Then the status is wrong. `Ready` means the agent can take the next slice unaided; if that's false, fix the status to `In Review` with the owner step. Routing around a wrong signal leaves it wrong for the next run. |
+| "I finished a task, so I should stop and ask for a review" | Tasks are agent-run. The client reviews at checkpoints. Log the task and start the next one. |
+| "It's `Ready`, but it really needs the client, so I'll work around it" | Then the plan is wrong. `Ready` means the agent can take the next task unaided. If that's false, put the client-run step in a checkpoint and stop there with `In Review`. Routing around a wrong signal leaves it wrong for the next run. |
 
 ## Using this file at a gate
 

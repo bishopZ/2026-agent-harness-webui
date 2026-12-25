@@ -47,6 +47,14 @@ Also check `/raw/`:
 find "/path/to/repo/raw" -type f ! -name ".DS_Store" -print0 2>/dev/null | xargs -0 ls -t
 ```
 
+**Then check git for new arrivals with old dates.** Copying or moving files usually keeps their original modification times, so a folder added today can sort to the bottom of an mtime list. Treat every file git reports as untracked under a `sources/` folder or `/raw/` as new material for this pass, whatever its mtime:
+
+```bash
+git -C "/path/to/repo" status --porcelain --untracked-files=all -- "initiatives/[Initiative Name]" raw | grep '^??' | grep -E '/sources/|^\?\? raw/'
+```
+
+If a `sources/` folder sits inside a git submodule, run the same check in that submodule.
+
 If `find` is noisy, filter to extensions you can ingest (`.md`, `.txt`, `.csv`, `.pdf`, `.docx`, and similar). **Do not skip a newer file just because it is binary.** Use whatever tools are available to extract text (for example `textutil` on macOS for some formats, or dedicated extraction). If text cannot be extracted, log the failure in chat and in `wiki/log.md` under a dated ingest entry as deferred.
 
 ## Before writing wiki content

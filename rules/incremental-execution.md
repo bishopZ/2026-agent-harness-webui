@@ -31,6 +31,8 @@ For each slice:
 4. **Save + note** — for software this is an atomic commit, for writing a dated save with a one-line change note, for marketing a new version file. Every slice leaves a named save-point.
 5. **Next slice** — carry forward context, don't restart
 
+At Build, repeat the cycle for every task up to the next checkpoint in the Build Plan, then stop. Tasks are agent-run and checkpoints are client-run, so finishing a task is a save-point, not a request for review. See `IDEA_LIFECYCLE.md` Stage 6 (**Where to stop**).
+
 ## Vertical slicing (preferred)
 
 Build one complete user-facing path at a time, not one layer at a time.

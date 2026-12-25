@@ -39,10 +39,20 @@ Every artifact has one or more **verification questions** the gate must answer y
 | `02b_customer_discovery.md` | Do at least 5 conversations support the pattern synthesis? Are quotes preserved verbatim? |
 | `03_prd.md` | Does every acceptance criterion have a verification method (test, review, demo)? |
 | `05_build/` per slice | Did the slice's acceptance criteria pass? Is the evidence captured in `verification_log.md`? |
-| `06_evaluation.md` | Does each P0 criterion from the PRD have a recorded pass/fail verdict with evidence? |
+| `06_evaluation.md` | Does each P0 criterion and each client commitment have a recorded PASS / FAIL / NOT VERIFIED status with evidence, impact and disposition? Does the recommendation name the decision it assesses? |
 | `09_growth_log.md` | Is every "we learned…" statement traceable to a metric, conversation, or experiment? |
 
 `IDEA_LIFECYCLE.md` lists the required verification per stage.
+
+## Evidence must test the claim
+
+Evidence must test the claim itself, not a convenient proxy.
+
+- **Verify where the outcome is used.** Check the promised behavior at the point where the output is consumed, combined, published or relied on. Correctness of an intermediate result, an upstream identifier, or a reference system's own regression suite does not establish correctness of the final outcome.
+- **State what the check can detect.** For each verification that drives a decision, name the observable failure it would catch and what it cannot show.
+- **Use a negative control for important checks.** Show that the check fails when the relevant failure is present: a counterexample, a deliberately wrong input, or a known-bad case. This rarely requires changing production code or building elaborate machinery.
+- **Pinned outputs protect existing behavior, including its defects.** A regression or snapshot test that matches current output proves "unchanged," not "correct." Confirm the pinned behavior is the intended behavior before citing it as evidence.
+- **Discriminate with the smallest representative set.** When identity or repeated processing matters, use the fewest inputs that tell cases apart, typically two distinct items through the same destination plus one repeat. Verify that distinct items stay distinct where required, and that repetition produces the intended replacement, revision, duplication or unchanged result.
 
 ## Verification by domain
 
@@ -74,8 +84,9 @@ At every approval gate, The Agent states:
 2. What was verified, and with what evidence
 3. Any remaining `ASSUMPTION` or `SPECULATION` that the next stage must carry
 4. The verification questions and explicit pass/fail for each
+5. The decision this gate authorizes (for example: begin Build, deploy to QA, limited rollout, publication, general availability)
 
-Skipping step 4 voids the gate. If you cannot answer a verification question, say so and flag it as a blocker — do not paper over it.
+Skipping step 4 voids the gate. Record unanswered questions explicitly — do not paper over them. A blocking recommendation must identify the consequential uncertainty, the decision it affects, and the shortest proportionate way to resolve it. An unanswered question that does not materially affect the decision in step 5 is carried forward with an owner, not treated as a blocker.
 
 ## Rationalizations
 
@@ -86,6 +97,8 @@ Skipping step 4 voids the gate. If you cannot answer a verification question, sa
 | "We don't have time to verify everything" | You don't have to verify everything — only the claims that drive the decision. Identify those and verify them. |
 | "The user will catch it at the gate" | The user is the gate's second line of defense, not the first. The Agent produces verified work; the user confirms. |
 | "The test is trivial, I'll skip recording it" | An unrecorded test is indistinguishable from no test. Record it. |
+| "The reference system's tests still pass, so the new path behaves like it" | Non-regression of the old path says nothing about equivalence of the new one. Compare their observable contracts directly. |
+| "The intermediate output is correct, so the final outcome is too" | Identity, formatting and meaning can change where the output is consumed. Verify at that point. |
 
 ## Red flags
 
@@ -95,6 +108,8 @@ Skipping step 4 voids the gate. If you cannot answer a verification question, sa
 - Build slices move forward without a recorded pass in `verification_log.md`
 - Growth retrospective claims improvements without a measurement baseline
 - `ASSUMPTION` labels quietly disappear between stages without being validated or escalated
+- A check has never been shown to fail on the failure it is meant to catch
+- A blocking recommendation that does not name the consequence or the decision it affects
 
 ## See also
 

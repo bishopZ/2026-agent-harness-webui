@@ -37,12 +37,14 @@ Run all steps in order.
    - **Research** approved (full research, both parts done) -> **`PRD`**.
    - **PRD** approved -> **`Design`**.
    - **Design** approved -> **`Build`**.
-   - **Build** approved -> **`Evaluation`**.
+   - **Build Plan** (gate 6a) approved -> lifecycle **`Build`**; set `checkpoint` to the first checkpoint, and point `Next:` at the first task.
+   - **Build checkpoint** approved -> lifecycle back to **`Build`**, so the idea is ready for the agent to work on; set `checkpoint` to the next checkpoint in the plan, and point `Next:` at the first task after the one approved. After the last checkpoint, the next action is the Build Review (6c). Do not start the next tasks as part of the approval.
+   - **Build Review** (6c, end of Build) approved -> **`Evaluation`**.
    - **Evaluation** approved -> **`Launch`**.
    - **Launch** approved -> **`Marketing`**.
    - **Marketing** approved -> **`Growth`**.
    - If stage text is custom, map it to the nearest lifecycle stage and explain the mapping in your summary.
-5. Update the stage artifact document that was approved.
+5. Update the stage artifact document that was approved. For a Build checkpoint, put the approval stamp under that checkpoint's heading in `05_build_plan.md` and leave the plan's own status line alone.
    - Change its top status line from `In Review` to `Approved`.
    - Add an approval stamp line near the top, `Approved on: YYYY-MM-DD`.
    - Add or refresh a one line `Next:` note that points to the next artifact or next action.

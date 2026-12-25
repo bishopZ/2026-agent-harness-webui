@@ -67,7 +67,10 @@ Rationalizations ([`anti-rationalization.md`](anti-rationalization.md)) are the 
 - A slice's acceptance criteria cannot be stated in three bullet points
 - Slices are named with "and" in the title
 - No checkpoints exist between phases
+- A task contains a client-run step, or a checkpoint contains agent work
 - Dependencies between slices are not identified
+- A commitment from the Brief or PRD has no task, or is verified only at an intermediate step instead of where the output is consumed
+- The work "mirrors" or "reuses" an existing system, but the plan's only check is that the existing system's own tests still pass
 
 **During execution:**
 - More than ~100 lines of code, or the equivalent volume in other media, produced without verification
@@ -79,6 +82,7 @@ Rationalizations ([`anti-rationalization.md`](anti-rationalization.md)) are the 
 - Abstractions being built before the third use case demands it
 - Files or sections outside slice scope being edited "while I'm here"
 - `verification_log.md` is missing rows for completed slices
+- The agent stopped or set `In Review` after a task, with no checkpoint reached
 - Decisions are being made that do not make it into `05_build/decisions.md`
 
 ## Stage 7 — Evaluation
@@ -86,6 +90,8 @@ Rationalizations ([`anti-rationalization.md`](anti-rationalization.md)) are the 
 - P0 acceptance criteria marked "met" without the evidence link
 - No end-to-end test of the complete artifact (only per-slice verification)
 - The go/no-go recommendation is "probably" — real recommendations have a direction
+- The recommendation does not name the decision it assesses (QA, limited rollout, publication, general availability), or a hold does not name the consequence it prevents
+- Every acceptance criterion passes, but no one has checked the criteria against what the client actually asked for
 - The pre-launch checklist is aspirational rather than concrete
 - Known issues listed without severity or remediation plan
 - No specialist review (`quality-reviewer`, `evaluator`, `risk-auditor`) where the idea warranted one

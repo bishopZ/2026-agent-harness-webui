@@ -157,7 +157,7 @@ Drift is when the agent slips out of the lifecycle and stops waiting for your ap
 
 - **The agent writes a report instead of doing the task.** You asked for the stage's work, and you got a summary or a plan about it instead.
 - **The agent approves an idea and then keeps going to complete the next idea.** Approving is the gate. After one idea it should stop, not start on the next one.
-- **The agent does more than one step without a gate.** Each lifecycle stage should end with an artifact that is `In Review`, waiting for your sign-off.
+- **The agent does more than one step without a gate.** Each lifecycle stage should end with an artifact that is `In Review`, waiting for your sign-off. At Build the gate is the checkpoint, not the task: the agent runs every task up to the next checkpoint before it asks for you.
 - **An approved project or idea stays in the approval queue.** Its `lifecycle` in `priorities.json` was never advanced past `In Review`.
 - **The approval queue gets too long.** Work is piling up in `In Review` faster than it is being approved or dropped.
 
